@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0c0a">
+  <title>Play Pong Online for Free | PONG.EXE Classic Arcade Game</title>
+  <meta name="description" content="Play classic Pong online for free in your browser. Enjoy a retro arcade experience, challenge yourself to beat your best score, and compete for a place in the global Hall of Fame.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://classicpong.github.io/pongonline/">
+
+  <!-- Social sharing previews -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Play Pong Online for Free | PONG.EXE">
+  <meta property="og:description" content="Play classic Pong online for free. Enjoy a retro arcade experience and compete for a place in the global Hall of Fame.">
+  <meta property="og:url" content="https://classicpong.github.io/pongonline/">
+  <meta property="og:site_name" content="PONG.EXE">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Play Pong Online for Free | PONG.EXE">
+  <meta name="twitter:description" content="Play classic Pong online for free in your browser. Beat your best score and join the Hall of Fame.">
+
+  <!-- Structured data describing the browser game -->
+  <script type="application/ld+json">
+  {{
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "PONG.EXE",
+    "description": "A free browser-based classic Pong game with a retro CRT computer interface and a global Hall of Fame.",
+    "url": "https://classicpong.github.io/pongonline/",
+    "genre": "Arcade",
+    "gamePlatform": "Web browser",
+    "playMode": "SinglePlayer"
+  }}
+  </script>
+
+  <!-- Tipografia pixelada VT323 (Google Fonts). Se estiver offline, usa-se monospace. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23020a04'/%3E%3Crect x='1' y='1' width='1' height='4' fill='%2333ff66'/%3E%3Crect x='6' y='3' width='1' height='4' fill='%2333ff66'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%2333ff66'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<noscript>
+  <p style="color:#3f6;font:20px monospace;padding:2em">THIS SYSTEM REQUIRES JAVASCRIPT.</p>
+</noscript>
+
+<main class="desk">
+
+  <!-- =============================================================
+       MONITOR CRT (carcaça bege + ecrã de fósforo verde)
+       data-power: off | booting | on
+       ============================================================= -->
+  <div class="monitor" id="monitor" data-power="off">
+    <div class="case">
+
+      <div class="bezel">
+        <div class="screen-well">
+
+          <div class="screen" id="screen">
+
+            <!-- Conteúdo do ecrã (as 3 "vistas" alternam com o atributo hidden) -->
+            <div class="crt-content" id="crt-content" aria-live="polite">
+
+              <!-- VISTA 1: sequência de arranque -->
+              <section class="view view-boot" id="view-boot" hidden>
+                <pre class="boot-text" id="boot-text"></pre>
+                <div class="boot-bar" id="boot-bar" hidden>
+                  <span class="boot-bar-track" id="boot-bar-fill"></span>
+                  <span class="boot-bar-pct" id="boot-bar-pct">0%</span>
+                </div>
+                <button class="term-btn skip-btn" id="skip-boot" type="button">[ SKIP BOOT ]</button>
+              </section>
+
+              <!-- VISTA 2: menu inicial + Hall of Fame -->
+              <section class="view view-menu" id="view-menu" hidden>
+                <div class="menu-grid">
+                  <div class="menu-main">
+                    <p class="sys-line">PERSONAL COMPUTER SYSTEM</p>
+                    <h1 class="logo" aria-label="PONG.EXE">
+                      <svg id="logo-svg" class="logo-svg" role="img" aria-hidden="true" focusable="false"></svg>
+                      <span class="logo-ext">.EXE</span>
+                    </h1>
+                    <p class="welcome">WELCOME TO THE PONG SYSTEM</p>
+
+                    <form id="login-form" class="login-form" autocomplete="off" novalidate>
+                      <label for="nick" class="prompt">INSERT YOUR NAME TO PLAY</label>
+                      <div class="nick-row">
+                        <span class="prompt-sign" aria-hidden="true">&gt;</span>
+                        <input id="nick" name="nick" type="text" maxlength="12" minlength="3"
+                               spellcheck="false" autocapitalize="characters" autocorrect="off"
+                               autocomplete="off" inputmode="text" placeholder="NAME" aria-describedby="nick-msg">
+                      </div>
+                      <p class="form-msg" id="nick-msg" role="status"></p>
+                      <button class="term-btn start-btn" id="start-btn" type="submit">[ START GAME ]</button>
+                    </form>
+
+                    <p class="sys-status" id="sys-status"><span id="sys-status-text">SYSTEM READY</span><span class="cursor" aria-hidden="true"></span></p>
+                  </div>
+
+                  <aside class="hall" aria-labelledby="hall-title">
+                    <h2 id="hall-title" class="hall-title">HALL OF FAME</h2>
+                    <div class="hall-mode" id="hall-mode"></div>
+                    <ol class="hall-list" id="hall-list"></ol>
+                    <p class="hall-foot" id="hall-foot"></p>
+                  </aside>
+                </div>
+
+                <div class="menu-tools">
+                  <button class="term-btn small" id="key-toggle" type="button" aria-expanded="false" aria-controls="key-panel">[ PLAYER KEY ]</button>
+                  <span class="menu-help">W/S MOVE &nbsp;P PAUSE &nbsp;R RESTART &nbsp;M SOUND</span>
+                </div>
+                <div class="key-panel" id="key-panel" hidden>
+                  <p class="key-head"><b>PLAYER KEY</b> <button class="term-btn small" id="key-close" type="button">[ CLOSE ]</button></p>
+                  <p>YOUR KEY LETS YOU KEEP YOUR RECORD ON OTHER DEVICES. KEEP IT SECRET.</p>
+                  <p>KEY FOR <b id="key-nick">-</b>: <code id="key-value">NONE YET</code></p>
+                  <div class="key-row">
+                    <span class="prompt-sign" aria-hidden="true">&gt;</span>
+                    <input id="key-import" type="text" spellcheck="false" autocomplete="off" placeholder="PASTE KEY TO RECOVER NAME" maxlength="128" aria-label="Player key to import">
+                    <button class="term-btn small" id="key-import-btn" type="button">[ IMPORT ]</button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- VISTA 3: jogo -->
+              <section class="view view-game" id="view-game" hidden>
+                <div class="hud">
+                  <span class="hud-name" id="hud-name">PLAYER</span>
+                  <span class="hud-level" id="hud-level">LEVEL 01</span>
+                  <span class="hud-best" id="hud-best">BEST 000</span>
+                </div>
+
+                <div class="court" id="court">
+                  <canvas id="pong-canvas" width="640" height="400" aria-label="Pong game field"></canvas>
+
+                  <!-- Camadas sobre o campo -->
+                  <div class="overlay" id="overlay-msg" hidden>
+                    <p class="overlay-title" id="overlay-title"></p>
+                    <p class="overlay-line" id="overlay-l1"></p>
+                    <p class="overlay-line" id="overlay-l2"></p>
+                    <p class="overlay-line" id="overlay-l3"></p>
+                    <div class="overlay-actions" id="overlay-actions"></div>
+                  </div>
+                </div>
+
+                <div class="game-bar">
+                  <button class="term-btn small" id="btn-pause"   type="button">[ PAUSE ]</button>
+                  <button class="term-btn small" id="btn-restart" type="button">[ RESTART ]</button>
+                  <button class="term-btn small" id="btn-menu"    type="button">[ MENU ]</button>
+                  <button class="term-btn small" id="btn-sound"   type="button">[ SOUND ON ]</button>
+                </div>
+
+                <!-- Controlos táteis (aparecem em ecrãs de toque) -->
+                <div class="touch-pad" id="touch-pad">
+                  <button class="pad-btn" id="pad-up"   type="button" aria-label="Move paddle up">&#9650;</button>
+                  <span class="pad-hint">DRAG ON FIELD OR HOLD</span>
+                  <button class="pad-btn" id="pad-down" type="button" aria-label="Move paddle down">&#9660;</button>
+                </div>
+              </section>
+
+            </div><!-- /crt-content -->
+
+            <!-- Efeitos de CRT por cima do conteúdo (não bloqueiam cliques) -->
+            <div class="fx fx-scanlines" aria-hidden="true"></div>
+            <div class="fx fx-mask" aria-hidden="true"></div>
+            <div class="fx fx-roll" aria-hidden="true"></div>
+            <div class="fx fx-vignette" aria-hidden="true"></div>
+            <div class="fx fx-glare" aria-hidden="true"></div>
+
+            <!-- Feixe de eletrões: ponto -> linha -> ecrã cheio -->
+            <div class="beam" id="beam" aria-hidden="true"></div>
+          </div><!-- /screen -->
+
+        </div>
+      </div>
+
+      <!-- Painel lateral: placa, botões de brilho/contraste e botão de ligar -->
+      <div class="side-panel">
+        <div class="plate" aria-hidden="true"><span>PERSONAL</span><span>COMPUTER</span><span>DISPLAY</span></div>
+
+        <div class="knobs">
+          <button class="knob" id="knob-contrast" type="button" aria-label="Contrast" title="CONTRAST">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+          </button>
+          <button class="knob" id="knob-bright" type="button" aria-label="Brightness" title="BRIGHTNESS">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></g></svg>
+          </button>
+        </div>
+
+        <div class="power-group">
+          <button class="power-btn" id="power-btn" type="button" aria-label="Power" aria-pressed="false" title="POWER">
+            <span class="power-cap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M6.6 6.9a8 8 0 1 0 10.8 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></span>
+          </button>
+          <span class="led" id="led" aria-hidden="true"></span>
+          <span class="power-hint" id="power-hint" aria-hidden="true">POWER</span>
+        </div>
+      </div>
+
+      <div class="lip"><span class="lip-label">MODEL 1</span></div>
+    </div>
+    <div class="base" aria-hidden="true"></div>
+  </div>
+
+  <!-- Controlos fora do monitor (como o botão RESET dos PCs antigos) -->
+  <nav class="under" aria-label="System controls">
+    <button class="under-btn" id="btn-sound-main" type="button">SOUND: ON</button>
+    <button class="under-btn" id="btn-reboot" type="button">REBOOT SYSTEM</button>
+  </nav>
+  <p class="power-tip" id="power-tip">PRESS THE POWER BUTTON TO TURN ON THE COMPUTER</p>
+
+</main>
+
+<!-- Ordem importa: config > módulos sem dependências > aplicação -->
+<script src="js/config.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/api.js"></script>
+<script src="js/boot.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
